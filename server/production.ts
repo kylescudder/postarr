@@ -1,13 +1,28 @@
 import path from 'node:path'
+import { accessGate } from './access'
+
+const gate =
+  process.env.MARQUEE_TUNNEL === '1'
+    ? accessGate(process.env.CF_ACCESS_AUD || '')
+    : null
 const root = path.resolve('dist/client')
 const app = (await import(path.resolve('dist/server/server.js'))).default as {
   fetch: (request: Request) => Promise<Response>
 }
 const server = Bun.serve({
-  hostname: '127.0.0.1',
+  hostname: gate ? '0.0.0.0' : '127.0.0.1',
   port: Number(process.env.PORT || 3228),
   maxRequestBodySize: 8192,
   async fetch(request) {
+    if (gate) {
+      const trusted = await gate(request)
+      if (!trusted)
+        return new Response('Cloudflare Access required', {
+          status: 403,
+          headers: { 'Cache-Control': 'no-store' }
+        })
+      request = trusted
+    }
     const url = new URL(request.url)
     if (!['localhost', '127.0.0.1'].includes(url.hostname))
       return new Response('Local requests only', { status: 403 })

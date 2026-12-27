@@ -1,0 +1,19 @@
+ARG BUN_IMAGE=oven/bun:1.4.4@sha256:1d22548f177f4ff38e0c15baa3c2c46c6c2060ba2d1bc573bb4720b407548f1d
+FROM ${BUN_IMAGE} AS build
+WORKDIR /app
+ENV HUSKY=0
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile
+COPY . .
+RUN bun run typecheck && bun run build
+
+FROM ${BUN_IMAGE}
+WORKDIR /app
+ENV HUSKY=0 NODE_ENV=production MARQUEE_TUNNEL=1 MARQUEE_DIR=/data
+COPY package.json bun.lock ./
+RUN bun install --frozen-lockfile --production --ignore-scripts
+COPY --from=build /app/dist ./dist
+COPY --from=build /app/server ./server
+USER 501:20
+EXPOSE 3228
+CMD ["bun","server/production.ts"]

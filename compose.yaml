@@ -1,0 +1,30 @@
+name: marquee
+services:
+  marquee:
+    build: .
+    restart: unless-stopped
+    user: '501:20'
+    read_only: true
+    init: true
+    security_opt: [no-new-privileges:true]
+    cap_drop: [ALL]
+    mem_limit: 384m
+    cpus: 0.5
+    volumes:
+      - ${HOME}/.config/marquee:/data
+    environment:
+      CF_ACCESS_AUD: ${CF_ACCESS_AUD:?Set the Cloudflare Access application audience}
+    networks: [udms]
+    healthcheck:
+      test:
+        - CMD
+        - bun
+        - -e
+        - "const r = await fetch('http://127.0.0.1:3228/'); process.exit(r.status === 403 && (await r.text()) === 'Cloudflare Access required' ? 0 : 1)"
+      interval: 30s
+      timeout: 5s
+      start_period: 5s
+networks:
+  udms:
+    external: true
+    name: udms_default
