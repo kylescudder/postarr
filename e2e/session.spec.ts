@@ -43,7 +43,7 @@ test('a member stays signed in across tabs and reloads, and signing out ends the
     await page.goto('/profile')
     await page.getByRole('button', { name: 'Sign out', exact: true }).click()
     await expect(page).toHaveURL(/\/auth\/sign-in\?redirectTo=%2F/)
-    await expect(page.getByText('Sign in to Marquee')).toBeVisible()
+    await expect(page.getByText('Sign in to Postarr')).toBeVisible()
     expect(await sessionCookies(context)).toEqual([])
 
     // Nothing private is reachable from either tab any more.

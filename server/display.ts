@@ -15,7 +15,7 @@ const settings = z.object({
 })
 type Settings = z.infer<typeof settings>
 const folder = () =>
-  process.env.MARQUEE_DIR || join(homedir(), '.config', 'marquee')
+  process.env.POSTARR_DIR || join(homedir(), '.config', 'postarr')
 const servers = () => [
   ...new Set([
     process.env.EMBY_URL?.replace(/\/+$/, '') || 'http://127.0.0.1:8096',
@@ -74,7 +74,7 @@ export async function display(
   dir = folder(),
   urls = servers()
 ) {
-  if (!local(request)) return json({ error: 'Use the Marquee app.' }, 403)
+  if (!local(request)) return json({ error: 'Use the Postarr app.' }, 403)
   const edit = request.method === 'POST'
   if (
     edit &&

@@ -1,8 +1,7 @@
 name: CI
 on:
-  push:
-    branches: [main]
   pull_request:
+  workflow_call:
 permissions:
   contents: read
 concurrency:
@@ -10,6 +9,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   check:
+    name: Check
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     services:
@@ -48,10 +48,10 @@ jobs:
       - name: Build
         run: bun run build
       - name: Build the production image without publishing
-        run: docker build -t marquee:ci .
+        run: docker build --build-arg POSTARR_REVISION="$GITHUB_SHA" -t postarr:ci .
 
   e2e:
-    name: E2E tests
+    name: E2E
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:

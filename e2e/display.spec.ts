@@ -23,7 +23,7 @@ test('connect Emby, follow one screen across reloads, then disconnect', async ({
     `<svg width="480" height="720" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#13192c"/><stop offset="1" stop-color="#d08062"/></linearGradient></defs><rect width="480" height="720" fill="url(#sky)"/><circle cx="240" cy="300" r="140" fill="#ffdfac"/><path d="M0 400 89 305 170 350 290 243 480 393V720H0Z" fill="#673c51"/><path d="M0 416 140 351 267 410 400 332 480 360V720H0Z" fill="#34283f"/><path d="M0 442 120 390 315 450 480 395V720H0Z" fill="#141a2e"/><text text-anchor="middle" x="240" y="549" fill="#ffdfac" font-family="serif" font-size="53" letter-spacing="4">MOONRISE</text></svg>`
   )
   await page.locator('svg').screenshot({
-    path: join(process.env.MARQUEE_DIR!, 'poster.png'),
+    path: join(process.env.POSTARR_DIR!, 'poster.png'),
     // One pixel per CSS pixel, so a phone's 3x screen gives the same file.
     scale: 'css'
   })

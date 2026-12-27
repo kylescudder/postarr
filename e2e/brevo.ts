@@ -1,10 +1,10 @@
-// A stand-in for Brevo's transactional email API, the only way Marquee sends
+// A stand-in for Brevo's transactional email API, the only way Postarr sends
 // sign-in emails. e2e/run.ts starts it and points BREVO_API_URL at it, so the
 // browser tests can read the code or link a member would get, and nothing is
-// ever mailed. It accepts only the request Marquee makes; anything else is
+// ever mailed. It accepts only the request Postarr makes; anything else is
 // refused and listed, and e2e/run.ts fails the run if the list isn't empty.
 //
-// Test-only control endpoint (not part of Marquee):
+// Test-only control endpoint (not part of Postarr):
 //   GET  /control?to=<address>  the messages sent to that address
 //   GET  /control                every message sent (e2e/redact.ts)
 //   POST /control {fail: true}   refuse every email until {fail: false}
@@ -51,7 +51,7 @@ export function startFakeBrevo({
         })
       }
       if (url.pathname !== '/v3/smtp/email')
-        return refuse(request, 'not an endpoint Marquee uses', 404)
+        return refuse(request, 'not an endpoint Postarr uses', 404)
       if (request.method !== 'POST')
         return refuse(request, 'expected POST', 405)
       if (request.headers.get('api-key') !== apiKey)

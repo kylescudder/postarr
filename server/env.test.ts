@@ -3,12 +3,12 @@ import { readDatabaseEnv, readEnv } from '../src/server/env'
 
 const valid = {
   DATABASE_URL: 'postgres://fixture:password@localhost:5432/app',
-  APP_ORIGIN: 'https://marquee.example.com',
-  BETTER_AUTH_URL: 'https://marquee.example.com',
+  APP_ORIGIN: 'https://postarr.example.com',
+  BETTER_AUTH_URL: 'https://postarr.example.com',
   BETTER_AUTH_SECRET:
     'fixture-secret-that-is-longer-than-thirty-two-characters',
   BREVO_API_KEY: 'fixture-api-key',
-  AUTH_EMAIL_FROM: 'marquee@example.com',
+  AUTH_EMAIL_FROM: 'postarr@example.com',
   AUTH_ALLOWED_EMAILS: 'member@example.com'
 }
 
@@ -57,7 +57,7 @@ test('configuration errors identify fields without printing secret values', () =
     { BETTER_AUTH_SECRET: secret.slice(0, 10) },
     { AUTH_ALLOWED_EMAILS: secret },
     { BETTER_AUTH_URL: 'https://' + secret + '.example.com' },
-    { APP_ORIGIN: 'https://user:' + secret + '@marquee.example.com' }
+    { APP_ORIGIN: 'https://user:' + secret + '@postarr.example.com' }
   ]) {
     let message = ''
     try {
@@ -98,10 +98,10 @@ test('Better Auth settings are required', () => {
 
 test('origins must be bare http(s) origins, and https in production', () => {
   for (const BETTER_AUTH_URL of [
-    'ftp://marquee.example.com',
-    'https://marquee.example.com/api/auth',
-    'https://marquee.example.com/?next=1',
-    'https://user:pass@marquee.example.com'
+    'ftp://postarr.example.com',
+    'https://postarr.example.com/api/auth',
+    'https://postarr.example.com/?next=1',
+    'https://user:pass@postarr.example.com'
   ])
     expect(() =>
       readEnv({ ...valid, APP_ORIGIN: BETTER_AUTH_URL, BETTER_AUTH_URL })
@@ -122,9 +122,9 @@ test('origins must be bare http(s) origins, and https in production', () => {
 
 test('APP_ORIGIN and BETTER_AUTH_URL must name the same origin', () => {
   for (const BETTER_AUTH_URL of [
-    'https://auth.marquee.example.com',
-    'http://marquee.example.com',
-    'https://marquee.example.com:8443'
+    'https://auth.postarr.example.com',
+    'http://postarr.example.com',
+    'https://postarr.example.com:8443'
   ])
     expect(() => readEnv({ ...valid, BETTER_AUTH_URL })).toThrow(
       'BETTER_AUTH_URL'

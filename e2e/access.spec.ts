@@ -14,7 +14,7 @@ test('signed-out direct links only render sign-in, while data and posters stay p
     expect(await response.text()).not.toContain('Your profile')
     await page.goto(path)
     await expect(page).toHaveURL(/\/auth\/sign-in/)
-    await expect(page.getByText('Sign in to Marquee')).toBeVisible()
+    await expect(page.getByText('Sign in to Postarr')).toBeVisible()
     await expect(
       page.getByRole('button', { name: 'Sign out', exact: true })
     ).toHaveCount(0)

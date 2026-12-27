@@ -58,11 +58,11 @@ test('an invited member signs in for the first time with an emailed code, after 
     expect(messages).toHaveLength(1)
     const [email] = messages
     const code = email.subject.match(
-      /^(\d{6}) is your Marquee sign-in code$/
+      /^(\d{6}) is your Postarr sign-in code$/
     )?.[1]
     expect(code).toBeDefined()
     expect(email.html).toContain(code)
-    expect(email.text).toContain(`Your Marquee sign-in code is ${code}.`)
+    expect(email.text).toContain(`Your Postarr sign-in code is ${code}.`)
 
     // A wrong code is refused and no session starts.
     const wrong = String((Number(code) + 1) % 1_000_000).padStart(6, '0')
@@ -123,7 +123,7 @@ test('a member signs in with an emailed link, which works only once', async ({
 
     const messages = await mail.inbox(request, member)
     expect(messages).toHaveLength(1)
-    expect(messages[0].subject).toBe('Your Marquee sign-in link')
+    expect(messages[0].subject).toBe('Your Postarr sign-in link')
     const link = messages[0].text.match(/https?:\/\/\S+/)?.[0]
     expect(link).toBeDefined()
     // The link leads back to this site and only this site.

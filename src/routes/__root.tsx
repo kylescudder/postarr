@@ -23,7 +23,7 @@ export const Route = createRootRoute({
       { charSet: 'UTF-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
       { name: 'theme-color', content: '#0b0e14' },
-      { title: 'Marquee · Now showing' }
+      { title: 'Postarr · Now showing' }
     ],
     links: [
       { rel: 'stylesheet', href: styles },

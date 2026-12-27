@@ -1,11 +1,11 @@
 import '@tanstack/react-start/server-only'
 import { db } from './db'
 import { readEnv } from './env'
-import { createMarqueeAuth } from './auth-factory'
+import { createPostarrAuth } from './auth-factory'
 import { sendLinkEmail, sendLoginEmail } from './auth-email'
 import { isVerifiedMember } from './auth-policy'
 
-let instance: ReturnType<typeof createMarqueeAuth> | undefined
+let instance: ReturnType<typeof createPostarrAuth> | undefined
 
 export function getBetterAuth() {
   if (instance) return instance
@@ -15,7 +15,7 @@ export function getBetterAuth() {
     apiKey: env.BREVO_API_KEY,
     from: env.AUTH_EMAIL_FROM
   }
-  instance = createMarqueeAuth(
+  instance = createPostarrAuth(
     db,
     {
       baseURL: env.BETTER_AUTH_URL,
@@ -45,7 +45,7 @@ export async function protectedResponse(
 ) {
   if (!(await getMember(request.headers)))
     return Response.json(
-      { error: 'Sign in to use Marquee.' },
+      { error: 'Sign in to use Postarr.' },
       { status: 401, headers: { 'Cache-Control': 'no-store' } }
     )
   return handle()

@@ -1,4 +1,4 @@
-const storageKey = 'marquee.pending-email-sign-in.v1'
+const storageKey = 'postarr.pending-email-sign-in.v1'
 export const emailCodeLifetime = 10 * 60 * 1000
 
 export type PendingSignIn = { email: string; sentAt: number }

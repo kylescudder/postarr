@@ -21,7 +21,7 @@ test('a member signs in with their password after a wrong one is refused', async
     const page = await context.newPage()
     await page.goto('/')
     await expect(page).toHaveURL(/\/auth\/sign-in\?redirectTo=%2F/)
-    await expect(page.getByText('Sign in to Marquee')).toBeVisible()
+    await expect(page.getByText('Sign in to Postarr')).toBeVisible()
 
     // The eye button reveals and hides the password, and shows its icon.
     const password = page.locator('#password')
@@ -51,7 +51,7 @@ test('a member signs in with their password after a wrong one is refused', async
     await expect(
       page.getByRole('heading', { level: 1, name: 'Connect to Emby' })
     ).toBeVisible()
-    await expect(page.getByText('Sign in to Marquee')).toHaveCount(0)
+    await expect(page.getByText('Sign in to Postarr')).toHaveCount(0)
 
     await info.attach('signed in', {
       body: await page.screenshot(),
@@ -83,7 +83,7 @@ test('an address that is no longer allowed cannot sign in, even with the right p
       page.getByText('This account does not have access.')
     ).toBeVisible()
     await expect(page).toHaveURL(/\/auth\/sign-in/)
-    await expect(page.getByText('Sign in to Marquee')).toBeVisible()
+    await expect(page.getByText('Sign in to Postarr')).toBeVisible()
     expect((await context.cookies()).map((c) => c.name)).not.toContainEqual(
       expect.stringContaining('session_token')
     )

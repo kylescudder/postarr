@@ -1,9 +1,9 @@
 import { createFileRoute } from '@tanstack/react-router'
-import { Marquee } from '../Marquee'
+import { Postarr } from '../Postarr'
 export const Route = createFileRoute('/')({
   component: () => (
     <div className='display-app'>
-      <Marquee />
+      <Postarr />
     </div>
   )
 })

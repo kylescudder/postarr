@@ -101,7 +101,7 @@ export function MagicLink({
     <Card className={cn('w-full max-w-sm', className)}>
       <ReauthenticationNotice />
       <CardHeader>
-        <CardTitle className='text-xl'>Sign in to Marquee</CardTitle>
+        <CardTitle className='text-xl'>Sign in to Postarr</CardTitle>
         <CardDescription>
           Enter your email and we’ll send you a sign-in link. On a phone, open
           it in the same browser you’re using now.

@@ -222,11 +222,11 @@ export function EmailOtp({ className, sessionPending = false }: EmailOtpProps) {
     <Card className={cn('w-full max-w-sm', className)}>
       <ReauthenticationNotice />
       <CardHeader>
-        <CardTitle className='text-xl'>Sign in to Marquee</CardTitle>
+        <CardTitle className='text-xl'>Sign in to Postarr</CardTitle>
 
         <CardDescription>
           {codeSent
-            ? `If ${email} can use Marquee, a code is on its way. It expires in 10 minutes.`
+            ? `If ${email} can use Postarr, a code is on its way. It expires in 10 minutes.`
             : 'Enter your email and we’ll send you a six-digit code.'}
         </CardDescription>
       </CardHeader>

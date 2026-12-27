@@ -57,7 +57,7 @@ export type AuthSettings = {
   dailyEmailLimit: number
 }
 
-type MarqueeAuth = {
+type PostarrAuth = {
   handler: (request: Request) => Promise<Response>
   api: {
     getSession: (input: { headers: Headers }) => Promise<{
@@ -66,7 +66,7 @@ type MarqueeAuth = {
   }
 }
 
-export function createMarqueeAuth(
+export function createPostarrAuth(
   database: typeof db,
   settings: AuthSettings,
   sendOTP: (email: string, otp: string) => Promise<void>,
@@ -77,7 +77,7 @@ export function createMarqueeAuth(
   ) => Promise<void> = async () => {
     throw new APIError('SERVICE_UNAVAILABLE', { message: UNSENT })
   }
-): MarqueeAuth {
+): PostarrAuth {
   const origin = new URL(settings.baseURL).origin
   async function reserve(email: string) {
     const reservation = await reserveEmailDelivery(
@@ -108,7 +108,7 @@ export function createMarqueeAuth(
     '/passkey/verify-authentication'
   ])
   const instance = betterAuth({
-    appName: 'Marquee',
+    appName: 'Postarr',
     baseURL: origin,
     basePath: '/api/auth',
     secret: settings.secret,
@@ -154,7 +154,7 @@ export function createMarqueeAuth(
       }
     },
     advanced: {
-      cookiePrefix: 'marquee-auth',
+      cookiePrefix: 'postarr-auth',
       useSecureCookies: origin.startsWith('https://'),
       crossSubDomainCookies: { enabled: false },
       defaultCookieAttributes: { httpOnly: true, sameSite: 'lax', path: '/' },
@@ -301,7 +301,7 @@ export function createMarqueeAuth(
           before: async (user) => {
             if (!isAllowedEmail(user.email, settings.allowedEmails))
               throw new APIError('FORBIDDEN', {
-                message: 'This email address is not allowed to use Marquee'
+                message: 'This email address is not allowed to use Postarr'
               })
             return { data: { ...user, email: user.email.trim().toLowerCase() } }
           }
@@ -336,7 +336,7 @@ export function createMarqueeAuth(
         storeOTP: {
           hash: async (otp) =>
             createHmac('sha256', settings.secret)
-              .update('marquee-email-otp:' + otp)
+              .update('postarr-email-otp:' + otp)
               .digest('hex')
         },
         async sendVerificationOTP({ email, otp, type }) {
@@ -363,7 +363,7 @@ export function createMarqueeAuth(
       }),
       passkey({
         rpID: new URL(origin).hostname,
-        rpName: 'Marquee',
+        rpName: 'Postarr',
         origin,
         registration: { requireSession: true },
         authenticatorSelection: {

@@ -4,7 +4,7 @@ import { tmpdir } from 'node:os'
 import { display } from '../server/display'
 
 test('rejected changes preserve a working connection and never return a key', async () => {
-  const dir = await mkdtemp(tmpdir() + '/marquee-')
+  const dir = await mkdtemp(tmpdir() + '/postarr-')
   const fixture = Bun.serve({
     hostname: '127.0.0.1',
     port: 0,
@@ -44,7 +44,7 @@ test('rejected changes preserve a working connection and never return a key', as
   }
 })
 test('a sign-in redirect never receives the token or replaces a connection', async () => {
-  const dir = await mkdtemp(tmpdir() + '/marquee-')
+  const dir = await mkdtemp(tmpdir() + '/postarr-')
   let redirected = false
   const upstream = Bun.serve({
     hostname: '127.0.0.1',

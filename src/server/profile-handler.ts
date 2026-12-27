@@ -96,7 +96,7 @@ export function createProfileHandler(database: typeof db, settings: Settings) {
         return json({ error: 'Please sign in to manage your profile.' }, 401)
       if (!isVerifiedMember(session.user, settings.allowedEmails))
         return json(
-          { error: 'This email address is not allowed to use Marquee.' },
+          { error: 'This email address is not allowed to use Postarr.' },
           403
         )
       const userId = session.user.id

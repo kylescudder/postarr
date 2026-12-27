@@ -82,7 +82,7 @@ test('a member adds a passkey, signs out and signs back in with it', async ({
     expect(await sessionCookies()).toEqual([])
     const refused = await context.request.get('/api/display')
     expect(refused.status()).toBe(401)
-    await expect(page.getByText('Sign in to Marquee')).toBeVisible()
+    await expect(page.getByText('Sign in to Postarr')).toBeVisible()
 
     // No email or password: the passkey alone signs the member back in.
     await page.getByRole('button', { name: 'Continue with Passkey' }).click()

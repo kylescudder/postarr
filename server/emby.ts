@@ -34,7 +34,7 @@ export async function emby({ url, token }: Credentials, path: string) {
   // The container and the Forge desktop share one settings file. Only the
   // local Emby endpoint has a different address inside the UDMS network.
   const base =
-    process.env.MARQUEE_TUNNEL === '1' && url === 'http://127.0.0.1:8096'
+    process.env.POSTARR_TUNNEL === '1' && url === 'http://127.0.0.1:8096'
       ? 'http://emby:8096'
       : url
   const response = await fetch(base + path, {

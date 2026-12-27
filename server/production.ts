@@ -4,7 +4,7 @@ import { accessGate } from './access'
 import { readEnv } from '../src/server/env'
 const env = readEnv()
 const gate =
-  process.env.MARQUEE_TUNNEL === '1'
+  process.env.POSTARR_TUNNEL === '1'
     ? accessGate(process.env.CF_ACCESS_AUD || '')
     : null
 const root = path.resolve('dist/client')
@@ -50,4 +50,4 @@ const server = Bun.serve({
     return res
   }
 })
-console.log('Marquee ready at ' + server.url)
+console.log('Postarr ready at ' + server.url)

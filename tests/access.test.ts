@@ -2,7 +2,7 @@ import { expect, test } from 'bun:test'
 import { generateKeyPair, SignJWT } from 'jose'
 import { accessGate } from '../server/access'
 
-const site = 'https://marquee.thescudders.org'
+const site = 'https://postarr.thescudders.org'
 const issuer = 'https://kylescudder.cloudflareaccess.com'
 const keys = await generateKeyPair('RS256')
 const guard = accessGate('test-app', async () => keys.publicKey)
@@ -16,7 +16,7 @@ async function sign(audience = 'test-app', seconds = 90) {
     .sign(keys.privateKey)
 }
 function request(token: string, origin = site) {
-  return new Request('http://marquee.thescudders.org/api/display', {
+  return new Request('http://postarr.thescudders.org/api/display', {
     method: 'POST',
     headers: {
       origin,
@@ -57,14 +57,14 @@ test('authenticated profile requests keep the public origin, body, client IP and
   const token = await sign()
   for (const method of ['PUT', 'DELETE']) {
     const next = await guard(
-      new Request('http://marquee.thescudders.org/api/profile/avatar', {
+      new Request('http://postarr.thescudders.org/api/profile/avatar', {
         method,
         headers: {
           origin: site,
           'cf-access-jwt-assertion': token,
           'cf-connecting-ip': '192.0.2.1',
           cookie:
-            'CF_Authorization=private; __Secure-marquee-auth.session_token=example; other=value',
+            'CF_Authorization=private; __Secure-postarr-auth.session_token=example; other=value',
           'content-type': 'image/jpeg'
         },
         body: method === 'PUT' ? 'sample' : undefined
@@ -72,7 +72,7 @@ test('authenticated profile requests keep the public origin, body, client IP and
     )
     expect(next?.url).toBe(site + '/api/profile/avatar')
     expect(next?.headers.get('cookie')).toBe(
-      '__Secure-marquee-auth.session_token=example'
+      '__Secure-postarr-auth.session_token=example'
     )
     expect(next?.headers.get('origin')).toBe(site)
     expect(next?.headers.get('cf-connecting-ip')).toBe('192.0.2.1')

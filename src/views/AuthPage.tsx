@@ -17,7 +17,7 @@ export function AuthPage() {
     <main className='login-shell'>
       <div className='login-brand'>
         <img width='34' height='34' src='/mark.svg' alt='' />
-        Marquee
+        Postarr
       </div>
       <section className='login-layout'>
         <Poster />

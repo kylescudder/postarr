@@ -16,7 +16,7 @@ const admin = postgres(process.env.TEST_DATABASE_URL, {
 })
 // Mirrors production: an owner role that owns the database and runs
 // migrations, and a runtime role limited to row access on tables in public.
-const name = 'marquee_ci_' + randomUUID().replaceAll('-', '').slice(0, 10)
+const name = 'postarr_ci_' + randomUUID().replaceAll('-', '').slice(0, 10)
 const ownerName = name + '_owner'
 const runtimeName = name + '_runtime'
 const otherName = name + '_other'
@@ -72,9 +72,9 @@ const embyRequests: string[] = []
 let emby: ReturnType<typeof Bun.serve>
 const settings = await import('node:fs/promises')
 const directory = await settings.mkdtemp(
-  (await import('node:os')).tmpdir() + '/marquee-test-'
+  (await import('node:os')).tmpdir() + '/postarr-test-'
 )
-const authOrigin = 'https://marquee.auth.test'
+const authOrigin = 'https://postarr.auth.test'
 const allowedEmails = ['member@example.com', 'second@example.com']
 const originalEnv = Object.fromEntries(
   [
@@ -86,7 +86,7 @@ const originalEnv = Object.fromEntries(
     'AUTH_EMAIL_FROM',
     'AUTH_ALLOWED_EMAILS',
     'EMBY_URL',
-    'MARQUEE_DIR'
+    'POSTARR_DIR'
   ].map((key) => [key, process.env[key]])
 )
 
@@ -126,7 +126,7 @@ beforeAll(async () => {
       return Response.json([])
     }
   })
-  process.env.MARQUEE_DIR = directory
+  process.env.POSTARR_DIR = directory
   await settings.writeFile(
     directory + '/connection.json',
     JSON.stringify({ url: emby.url.origin, token: 'fixture', device: '' })
@@ -140,7 +140,7 @@ beforeAll(async () => {
   process.env.BETTER_AUTH_URL = authOrigin
   process.env.BETTER_AUTH_SECRET = randomUUID() + randomUUID()
   process.env.BREVO_API_KEY = 'fixture-never-used-to-send'
-  process.env.AUTH_EMAIL_FROM = 'marquee@example.com'
+  process.env.AUTH_EMAIL_FROM = 'postarr@example.com'
   process.env.AUTH_ALLOWED_EMAILS = allowedEmails.join(',')
   process.env.EMBY_URL = emby.url.href
   const { sql } = await import('../src/server/db')
@@ -283,7 +283,7 @@ test('restricted runtime supports CRUD on the auth tables while DDL, journals an
 
 test('only verified members can read and update display settings', async () => {
   const before = embyRequests.length
-  for (const cookie of ['', 'marquee-auth.session_token=forged']) {
+  for (const cookie of ['', 'postarr-auth.session_token=forged']) {
     assert.equal((await getDisplay(cookie)).status, 401)
     assert.equal((await changeDisplay(cookie)).status, 401)
   }
@@ -358,7 +358,7 @@ async function authFixture(dailyEmailLimit = 40, failMail = false) {
   await owner`DELETE FROM auth_rate_limit`
   await owner`DELETE FROM auth_email_limit`
   const { db } = await import('../src/server/db')
-  const { createMarqueeAuth } = await import('../src/server/auth-factory')
+  const { createPostarrAuth } = await import('../src/server/auth-factory')
   const sent = new Map<string, string>()
   const links: { email: string; kind: string; url: string }[] = []
   const mail = { failing: failMail }
@@ -368,7 +368,7 @@ async function authFixture(dailyEmailLimit = 40, failMail = false) {
     allowedEmails,
     dailyEmailLimit
   }
-  const auth = createMarqueeAuth(
+  const auth = createPostarrAuth(
     db,
     settings,
     async (email, otp) => {
@@ -852,8 +852,8 @@ test('rate limits persist across independent auth instances', async () => {
       ).status,
       200
     )
-  const { createMarqueeAuth } = await import('../src/server/auth-factory')
-  const restarted = createMarqueeAuth(
+  const { createPostarrAuth } = await import('../src/server/auth-factory')
+  const restarted = createPostarrAuth(
     fixture.db,
     fixture.settings,
     async () => {
@@ -1078,8 +1078,8 @@ test('sign-in is refused, without starting a session, for removed or unverified 
   })
   assert.equal(signedIn.status, 200, await signedIn.clone().text())
   assert.ok(mergeCookies(signedIn).includes('session_token='))
-  const { createMarqueeAuth } = await import('../src/server/auth-factory')
-  const revokedAuth = createMarqueeAuth(
+  const { createPostarrAuth } = await import('../src/server/auth-factory')
+  const revokedAuth = createPostarrAuth(
     fixture.db,
     { ...fixture.settings, allowedEmails: ['second@example.com'] },
     async () => {}

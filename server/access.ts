@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, jwtVerify, type JWTVerifyGetKey } from 'jose'
 
 const issuer = 'https://kylescudder.cloudflareaccess.com'
-const hostname = 'marquee.thescudders.org'
+const hostname = 'postarr.thescudders.org'
 const origin = 'https://' + hostname
 
 // This gate is the only entry point on the tunnel listener. Keep Cloudflare
@@ -52,7 +52,7 @@ export function accessGate(
     const cookies = request.headers
       .get('cookie')
       ?.split(/;\s*/)
-      .filter((c) => /^(?:__Secure-)?marquee-auth\./.test(c))
+      .filter((c) => /^(?:__Secure-)?postarr-auth\./.test(c))
     if (cookies?.length) headers.set('cookie', cookies.join('; '))
     if (from) headers.set('origin', from)
     return new Request(origin + url.pathname + url.search, {

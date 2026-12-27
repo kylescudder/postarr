@@ -62,7 +62,7 @@ function BetterAuthProfile() {
     return (
       <div role='alert' className='flex flex-col items-start gap-4'>
         <p>
-          Marquee couldn’t check that you’re signed in. Please try again in a
+          Postarr couldn’t check that you’re signed in. Please try again in a
           moment.
         </p>
         {/* A reset, not a refetch: a refetch waits out the retry delay. */}

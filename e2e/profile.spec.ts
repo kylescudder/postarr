@@ -87,7 +87,7 @@ test('when the sign-in check is refused, the profile says so and checks again on
     // is signed in, is not sent to sign in.
     const alert = page.getByRole('alert')
     await expect(alert).toContainText(
-      'Marquee couldn’t check that you’re signed in. Please try again in a moment.'
+      'Postarr couldn’t check that you’re signed in. Please try again in a moment.'
     )
     await expect(page).toHaveURL(/\/profile$/)
     await info.attach('sign-in check refused', {

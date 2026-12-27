@@ -1,4 +1,4 @@
-// One tier: an address on AUTH_ALLOWED_EMAILS may use Marquee. Checked when a
+// One tier: an address on AUTH_ALLOWED_EMAILS may use Postarr. Checked when a
 // user is created and on every server authorization, so removing an address
 // revokes access on the next request.
 export function isVerifiedMember(

@@ -38,7 +38,7 @@ export interface SentEmail {
   html: string
 }
 export const mail = {
-  // Marquee sends the email before it answers the request, so once the page
+  // Postarr sends the email before it answers the request, so once the page
   // has its answer the inbox is complete.
   inbox: async (request: APIRequestContext, to: string) =>
     (

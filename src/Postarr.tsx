@@ -39,7 +39,7 @@ async function read(body?: object, signal?: AbortSignal): Promise<Display> {
   )
   if (res.status === 401) {
     window.location.replace('/auth/sign-in?redirectTo=%2F')
-    throw new Error('Sign in to use Marquee.')
+    throw new Error('Sign in to use Postarr.')
   }
   const result = await res.json()
   if (!res.ok) throw new Error(result.error)
@@ -246,7 +246,7 @@ function Screening({ media }: { media: NonNullable<Display['media']> }) {
   )
 }
 
-export function Marquee() {
+export function Postarr() {
   const hydrated = useIsHydrated()
   const { data, isError } = useQuery({
     queryKey: ['display'],
@@ -293,7 +293,7 @@ export function Marquee() {
       <header>
         <div className='logo'>
           <img width='34' height='34' src='/mark.svg' alt='' />
-          Marquee
+          Postarr
         </div>
         <nav>
           {data?.configured && (
@@ -323,7 +323,7 @@ export function Marquee() {
       </header>
       {!data ? (
         <p role='status'>
-          {isError ? 'Cannot reach Marquee. Retrying…' : 'Opening Marquee…'}
+          {isError ? 'Cannot reach Postarr. Retrying…' : 'Opening Postarr…'}
         </p>
       ) : setup ? (
         <section className='setup'>
@@ -342,7 +342,7 @@ export function Marquee() {
           <h1>{offline ? 'Connection interrupted' : 'Waiting for playback'}</h1>
           <p>
             {offline
-              ? data.error || 'Marquee is offline. Retrying…'
+              ? data.error || 'Postarr is offline. Retrying…'
               : 'Start a film or episode on ' +
                 (data.devices.find((d) => d.id === data.device)?.name ||
                   (data.device ? 'your selected device' : 'Emby')) +

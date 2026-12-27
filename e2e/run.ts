@@ -37,7 +37,7 @@ import playwrightConfig from '../playwright.config'
 import { startFakeBrevo } from './brevo'
 
 // Per-repository settings.
-const DATABASE_NAME = 'marquee_e2e'
+const DATABASE_NAME = 'postarr_e2e'
 const MIGRATE = ['bun', 'server/migrate.ts']
 const BUILD = ['bun', 'run', 'build']
 
@@ -81,7 +81,7 @@ async function throwawayDatabase() {
     const url = new URL(external)
     if (!['localhost', '127.0.0.1'].includes(url.hostname))
       throw new Error('E2E_DATABASE_URL must be a local disposable database.')
-    if (!/^marquee_e2e[a-z0-9_]*$/.test(url.pathname.slice(1)))
+    if (!/^postarr_e2e[a-z0-9_]*$/.test(url.pathname.slice(1)))
       throw new Error('Use a disposable e2e database for this app.')
     // CI points at a job-local server; create the throwaway database there.
     const server = postgres(new URL('/postgres', external).href, {
@@ -216,7 +216,7 @@ function* filesWithin(dir: string): Generator<[string, Buffer]> {
       for (const [, data] of content
         .toString('latin1')
         .matchAll(/data:application\/zip;base64,([A-Za-z0-9+/=]+)/g)) {
-        const folder = mkdtempSync(join(tmpdir(), 'marquee-e2e-'))
+        const folder = mkdtempSync(join(tmpdir(), 'postarr-e2e-'))
         const zip = join(folder, 'report.zip')
         try {
           writeFileSync(zip, Buffer.from(data, 'base64'))
@@ -254,7 +254,7 @@ try {
   cleanup.push(() => brevo.server.stop(true))
   if (process.env.E2E_SKIP_BUILD !== '1') run(BUILD)
 
-  const dir = await mkdtemp(join(tmpdir(), 'marquee-settings-'))
+  const dir = await mkdtemp(join(tmpdir(), 'postarr-settings-'))
   cleanup.push(() => rm(dir, { recursive: true, force: true }))
   let idle = false
   const mock = Bun.serve({
@@ -321,8 +321,8 @@ try {
   mkdirSync('state/e2e', { recursive: true })
   const env = {
     ...process.env,
-    MARQUEE_DIR: dir,
-    MARQUEE_TUNNEL: '0',
+    POSTARR_DIR: dir,
+    POSTARR_TUNNEL: '0',
     EMBY_URL: mock.url.origin,
     E2E_PORT: String(port),
     E2E_BASE_URL: origin,
@@ -360,7 +360,7 @@ try {
   )
   if (brevo.unexpected.length) {
     console.error(
-      'Marquee sent the fake Brevo requests it does not expect:\n' +
+      'Postarr sent the fake Brevo requests it does not expect:\n' +
         brevo.unexpected.join('\n')
     )
     exitCode = 1

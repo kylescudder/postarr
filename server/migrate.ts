@@ -19,7 +19,7 @@ try {
     migrationsSchema: 'drizzle',
     migrationsTable: '__drizzle_migrations'
   })
-  console.log('Marquee schema is ready')
+  console.log('Postarr schema is ready')
 } finally {
   await sql.end()
 }

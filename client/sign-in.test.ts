@@ -15,7 +15,7 @@ import type { Root } from 'react-dom/client'
 import type { Profile } from '../src/lib/profile'
 import type { QueryClient } from '@tanstack/react-query'
 
-const browser = new Window({ url: 'https://marquee.auth.test' })
+const browser = new Window({ url: 'https://postarr.auth.test' })
 const originalGlobals = new Map<string, PropertyDescriptor | undefined>()
 let createRoot: typeof import('react-dom/client').createRoot
 let EmailOtp: typeof import('../src/components/auth/email-otp/email-otp').EmailOtp
@@ -457,7 +457,7 @@ test('changing email clears progress, failed verification preserves it, and succ
 })
 
 test('invalid, future and expired stored progress is discarded', () => {
-  const key = 'marquee.pending-email-sign-in.v1'
+  const key = 'postarr.pending-email-sign-in.v1'
   for (const value of [
     'not-json',
     JSON.stringify({
@@ -600,7 +600,7 @@ test('sign-in renders the shadcn card and six code slots, normalizes email, and 
   assert.doesNotMatch(card.className, /backdrop-blur|bg-white\/10/)
   assert.equal(
     card.querySelector('[data-slot="card-title"]')?.textContent?.trim(),
-    'Sign in to Marquee'
+    'Sign in to Postarr'
   )
   assert.match(card.textContent!, /Enter your email and we’ll send you/)
   assert.ok(
@@ -642,7 +642,7 @@ test('failed send stays on the shadcn email form without saving progress or send
 
 test('adding a passkey with a stale session offers "Sign in again" and returns to the profile', async () => {
   profileSession = true
-  browser.happyDOM.setURL('https://marquee.auth.test/profile')
+  browser.happyDOM.setURL('https://postarr.auth.test/profile')
   const navigations: string[] = []
   profileClient = new queryTools.QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
@@ -707,11 +707,11 @@ test('adding a passkey with a stale session offers "Sign in again" and returns t
       '/auth/sign-in?reauthenticate=true&redirectTo=%2Fprofile'
     ])
   } finally {
-    browser.happyDOM.setURL('https://marquee.auth.test')
+    browser.happyDOM.setURL('https://postarr.auth.test')
   }
 })
 
-test('password sign-in shows Marquee copy, links to every allowed method and never offers sign-up', async () => {
+test('password sign-in shows Postarr copy, links to every allowed method and never offers sign-up', async () => {
   const navigations: string[] = []
   profileClient = new queryTools.QueryClient({
     defaultOptions: { queries: { retry: false }, mutations: { retry: false } }
@@ -750,7 +750,7 @@ test('password sign-in shows Marquee copy, links to every allowed method and nev
     await new Promise((resolve) => setTimeout(resolve, 10))
   })
   const title = container.querySelector('[data-slot="card-title"]')
-  assert.equal(title?.textContent?.trim(), 'Sign in to Marquee')
+  assert.equal(title?.textContent?.trim(), 'Sign in to Postarr')
   assert.doesNotMatch(container.textContent!, /admin|Suggestions/i)
   assert.ok(container.querySelector('input[name="email"]'))
   assert.ok(container.querySelector('input[name="password"]'))
