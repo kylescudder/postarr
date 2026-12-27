@@ -52,3 +52,30 @@ test('missing, expired, invalid and other application sessions are denied', asyn
     expect(await guard(request(token))).toBeNull()
   }
 })
+
+test('authenticated profile requests keep the public origin, body, client IP and only app cookies', async () => {
+  const token = await sign()
+  for (const method of ['PUT', 'DELETE']) {
+    const next = await guard(
+      new Request('http://marquee.thescudders.org/api/profile/avatar', {
+        method,
+        headers: {
+          origin: site,
+          'cf-access-jwt-assertion': token,
+          'cf-connecting-ip': '192.0.2.1',
+          cookie:
+            'CF_Authorization=private; __Secure-marquee-auth.session_token=example; other=value',
+          'content-type': 'image/jpeg'
+        },
+        body: method === 'PUT' ? 'sample' : undefined
+      })
+    )
+    expect(next?.url).toBe(site + '/api/profile/avatar')
+    expect(next?.headers.get('cookie')).toBe(
+      '__Secure-marquee-auth.session_token=example'
+    )
+    expect(next?.headers.get('origin')).toBe(site)
+    expect(next?.headers.get('cf-connecting-ip')).toBe('192.0.2.1')
+    if (method === 'PUT') expect(await next?.text()).toBe('sample')
+  }
+})

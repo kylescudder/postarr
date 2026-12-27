@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from 'react'
+import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   Eye,
@@ -19,6 +19,13 @@ import {
 import type { Display } from '../server/display'
 import { Poster } from './Poster'
 
+import { useIsHydrated } from './components/auth/use-is-hydrated'
+const Account = lazy(() =>
+  import('./components/BetterAuthUserMenu').then((m) => ({
+    default: m.BetterAuthUserMenu
+  }))
+)
+
 async function read(body?: object, signal?: AbortSignal): Promise<Display> {
   const res = await fetch(
     '/api/display',
@@ -30,6 +37,10 @@ async function read(body?: object, signal?: AbortSignal): Promise<Display> {
         }
       : { signal }
   )
+  if (res.status === 401) {
+    window.location.replace('/auth/sign-in?redirectTo=%2F')
+    throw new Error('Sign in to use Marquee.')
+  }
   const result = await res.json()
   if (!res.ok) throw new Error(result.error)
   return result
@@ -236,11 +247,13 @@ function Screening({ media }: { media: NonNullable<Display['media']> }) {
 }
 
 export function Marquee() {
+  const hydrated = useIsHydrated()
   const { data, isError } = useQuery({
     queryKey: ['display'],
+    enabled: hydrated,
     queryFn: ({ signal }) => read(undefined, signal),
     refetchInterval: (query) =>
-      query.state.data?.configured === false ? false : 5000,
+      query.state.data?.configured === false ? 60000 : 5000,
     refetchIntervalInBackground: true
   })
   const [editing, edit] = useState(false)
@@ -291,7 +304,7 @@ export function Marquee() {
               {editing ? <X /> : <Settings />}
             </button>
           )}
-          {document.fullscreenEnabled && (
+          {hydrated && document.fullscreenEnabled && (
             <button
               title={full ? 'Exit full screen' : 'Full screen'}
               onClick={() =>
@@ -303,6 +316,9 @@ export function Marquee() {
               {full ? <Minimize /> : <Maximize />}
             </button>
           )}
+          <Suspense fallback={null}>
+            <Account />
+          </Suspense>
         </nav>
       </header>
       {!data ? (

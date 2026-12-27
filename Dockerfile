@@ -14,6 +14,9 @@ COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --production --ignore-scripts
 COPY --from=build /app/dist ./dist
 COPY --from=build /app/server ./server
+# Owner-only migrations run from this image as a one-shot before the app starts.
+COPY --from=build /app/drizzle ./drizzle
+COPY --from=build /app/src/server/env.ts ./src/server/env.ts
 USER 501:20
 EXPOSE 3228
 CMD ["bun","server/production.ts"]

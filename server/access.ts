@@ -20,11 +20,11 @@ export function accessGate(
     if (
       url.host !== hostname ||
       !jwt ||
-      !['GET', 'HEAD', 'POST'].includes(request.method)
+      !['GET', 'HEAD', 'POST', 'PUT', 'DELETE'].includes(request.method)
     )
       return null
-    if ((from !== null || request.method === 'POST') && from !== origin)
-      return null
+    const write = !['GET', 'HEAD'].includes(request.method)
+    if (write && from !== origin) return null
     try {
       await jwtVerify(jwt, keys, {
         issuer,
@@ -36,16 +36,29 @@ export function accessGate(
       return null
     }
     const headers = new Headers()
-    for (const name of ['accept', 'content-type', 'sec-fetch-site']) {
+    for (const name of [
+      'accept',
+      'content-type',
+      'sec-fetch-site',
+      'cf-connecting-ip',
+      'user-agent',
+      'x-tsr-serverfn',
+      'x-tsr-redirect',
+      'x-requested-with'
+    ]) {
       const value = request.headers.get(name)
       if (value) headers.set(name, value)
     }
-    const local = 'http://127.0.0.1:3228'
-    if (from) headers.set('origin', local)
-    return new Request(local + url.pathname + url.search, {
+    const cookies = request.headers
+      .get('cookie')
+      ?.split(/;\s*/)
+      .filter((c) => /^(?:__Secure-)?marquee-auth\./.test(c))
+    if (cookies?.length) headers.set('cookie', cookies.join('; '))
+    if (from) headers.set('origin', from)
+    return new Request(origin + url.pathname + url.search, {
       method: request.method,
       headers,
-      body: request.method === 'POST' ? await request.arrayBuffer() : undefined
+      body: write ? await request.arrayBuffer() : undefined
     })
   }
 }

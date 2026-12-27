@@ -45,7 +45,8 @@ export function local(request: Request) {
   const url = new URL(request.url)
   const origin = request.headers.get('origin')
   return (
-    ['localhost', '127.0.0.1'].includes(url.hostname) &&
+    (url.origin === process.env.APP_ORIGIN ||
+      ['localhost', '127.0.0.1'].includes(url.hostname)) &&
     (!origin || origin === url.origin) &&
     !['cross-site', 'same-site'].includes(
       request.headers.get('sec-fetch-site') ?? ''
@@ -73,14 +74,14 @@ export async function display(
   dir = folder(),
   urls = servers()
 ) {
-  if (!local(request)) return json({ error: 'Local requests only.' }, 403)
+  if (!local(request)) return json({ error: 'Use the Marquee app.' }, 403)
   const edit = request.method === 'POST'
   if (
     edit &&
     (!request.headers.get('origin') ||
       request.headers.get('content-type') !== 'application/json')
   )
-    return json({ error: 'Use the local settings form.' }, 403)
+    return json({ error: 'Use the settings form.' }, 403)
   try {
     const current = await load(dir, urls)
     let config = current
@@ -148,7 +149,7 @@ export async function poster(request: Request, id: string) {
         return new Response(image.body, {
           headers: {
             'content-type': type,
-            'cache-control': 'private, max-age=300',
+            'cache-control': 'private, no-store',
             'x-content-type-options': 'nosniff'
           }
         })

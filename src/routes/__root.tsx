@@ -1,15 +1,28 @@
-import {
-  HeadContent,
-  Outlet,
-  Scripts,
-  createRootRoute
-} from '@tanstack/react-router'
-import styles from '../styles.css?url'
+import { createRootRoute, redirect } from '@tanstack/react-router'
+import { getViewer } from '@/lib/viewer'
+import styles from '@/styles.css?url'
+import { NotFound } from '../views/NotFound'
+import { RootComponent, RootDocument } from '../views/RootLayout'
+
 export const Route = createRootRoute({
+  // Guard every application page before SSR and client navigation, including
+  // Profile and unknown URLs. Authentication and recovery must stay reachable.
+  beforeLoad: async ({ location }) => {
+    if (location.pathname.startsWith('/auth/')) return
+    if (!(await getViewer())) {
+      throw redirect({
+        statusCode: 302,
+        href:
+          '/auth/sign-in?redirectTo=' +
+          encodeURIComponent(location.pathname + location.searchStr)
+      })
+    }
+  },
   head: () => ({
     meta: [
-      { charSet: 'utf-8' },
+      { charSet: 'UTF-8' },
       { name: 'viewport', content: 'width=device-width, initial-scale=1.0' },
+      { name: 'theme-color', content: '#0b0e14' },
       { title: 'Marquee · Now showing' }
     ],
     links: [
@@ -17,16 +30,7 @@ export const Route = createRootRoute({
       { rel: 'icon', href: '/mark.svg' }
     ]
   }),
-  shellComponent: ({ children }) => (
-    <html lang='en-GB'>
-      <head>
-        <HeadContent />
-      </head>
-      <body>
-        {children}
-        <Scripts />
-      </body>
-    </html>
-  ),
-  component: Outlet
+  component: RootComponent,
+  shellComponent: RootDocument,
+  notFoundComponent: NotFound
 })

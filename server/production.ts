@@ -1,6 +1,8 @@
 import path from 'node:path'
 import { accessGate } from './access'
 
+import { readEnv } from '../src/server/env'
+const env = readEnv()
 const gate =
   process.env.MARQUEE_TUNNEL === '1'
     ? accessGate(process.env.CF_ACCESS_AUD || '')
@@ -12,7 +14,7 @@ const app = (await import(path.resolve('dist/server/server.js'))).default as {
 const server = Bun.serve({
   hostname: gate ? '0.0.0.0' : '127.0.0.1',
   port: Number(process.env.PORT || 3228),
-  maxRequestBodySize: 8192,
+  maxRequestBodySize: 3 * 1024 * 1024,
   async fetch(request) {
     if (gate) {
       const trusted = await gate(request)
@@ -24,7 +26,7 @@ const server = Bun.serve({
       request = trusted
     }
     const url = new URL(request.url)
-    if (!['localhost', '127.0.0.1'].includes(url.hostname))
+    if (url.origin !== env.APP_ORIGIN)
       return new Response('Local requests only', { status: 403 })
     if (['GET', 'HEAD'].includes(request.method)) {
       const name = path.resolve(root, '.' + url.pathname)

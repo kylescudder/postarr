@@ -10,12 +10,23 @@
 
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ApiDisplayRouteImport } from './routes/api/display'
+import { Route as ApiHealthRouteImport } from './routes/api/health'
+import { Route as ApiProfileRouteImport } from './routes/api.profile'
+import { Route as AuthPathRouteImport } from './routes/auth.$path'
+import { Route as ApiAuthSplatRouteImport } from './routes/api.auth.$'
 import { Route as ApiPosterIdRouteImport } from './routes/api/poster.$id'
+import { Route as ApiProfileAvatarRouteImport } from './routes/api.profile.avatar'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ApiDisplayRoute = ApiDisplayRouteImport.update({
@@ -23,39 +34,115 @@ const ApiDisplayRoute = ApiDisplayRouteImport.update({
   path: '/api/display',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiHealthRoute = ApiHealthRouteImport.update({
+  id: '/api/health',
+  path: '/api/health',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiProfileRoute = ApiProfileRouteImport.update({
+  id: '/api/profile',
+  path: '/api/profile',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AuthPathRoute = AuthPathRouteImport.update({
+  id: '/auth/$path',
+  path: '/auth/$path',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiAuthSplatRoute = ApiAuthSplatRouteImport.update({
+  id: '/api/auth/$',
+  path: '/api/auth/$',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPosterIdRoute = ApiPosterIdRouteImport.update({
   id: '/api/poster/$id',
   path: '/api/poster/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ApiProfileAvatarRoute = ApiProfileAvatarRouteImport.update({
+  id: '/avatar',
+  path: '/avatar',
+  getParentRoute: () => ApiProfileRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
+  '/profile': typeof ProfileRoute
   '/api/display': typeof ApiDisplayRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/profile': typeof ApiProfileRouteWithChildren
+  '/auth/$path': typeof AuthPathRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/poster/$id': typeof ApiPosterIdRoute
+  '/api/profile/avatar': typeof ApiProfileAvatarRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
+  '/profile': typeof ProfileRoute
   '/api/display': typeof ApiDisplayRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/profile': typeof ApiProfileRouteWithChildren
+  '/auth/$path': typeof AuthPathRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/poster/$id': typeof ApiPosterIdRoute
+  '/api/profile/avatar': typeof ApiProfileAvatarRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
+  '/profile': typeof ProfileRoute
   '/api/display': typeof ApiDisplayRoute
+  '/api/health': typeof ApiHealthRoute
+  '/api/profile': typeof ApiProfileRouteWithChildren
+  '/auth/$path': typeof AuthPathRoute
+  '/api/auth/$': typeof ApiAuthSplatRoute
   '/api/poster/$id': typeof ApiPosterIdRoute
+  '/api/profile/avatar': typeof ApiProfileAvatarRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/api/display' | '/api/poster/$id'
+  fullPaths:
+    | '/'
+    | '/profile'
+    | '/api/display'
+    | '/api/health'
+    | '/api/profile'
+    | '/auth/$path'
+    | '/api/auth/$'
+    | '/api/poster/$id'
+    | '/api/profile/avatar'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/api/display' | '/api/poster/$id'
-  id: '__root__' | '/' | '/api/display' | '/api/poster/$id'
+  to:
+    | '/'
+    | '/profile'
+    | '/api/display'
+    | '/api/health'
+    | '/api/profile'
+    | '/auth/$path'
+    | '/api/auth/$'
+    | '/api/poster/$id'
+    | '/api/profile/avatar'
+  id:
+    | '__root__'
+    | '/'
+    | '/profile'
+    | '/api/display'
+    | '/api/health'
+    | '/api/profile'
+    | '/auth/$path'
+    | '/api/auth/$'
+    | '/api/poster/$id'
+    | '/api/profile/avatar'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
+  ProfileRoute: typeof ProfileRoute
   ApiDisplayRoute: typeof ApiDisplayRoute
+  ApiHealthRoute: typeof ApiHealthRoute
+  ApiProfileRoute: typeof ApiProfileRouteWithChildren
+  AuthPathRoute: typeof AuthPathRoute
+  ApiAuthSplatRoute: typeof ApiAuthSplatRoute
   ApiPosterIdRoute: typeof ApiPosterIdRoute
 }
 
@@ -68,11 +155,46 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/display': {
       id: '/api/display'
       path: '/api/display'
       fullPath: '/api/display'
       preLoaderRoute: typeof ApiDisplayRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/health': {
+      id: '/api/health'
+      path: '/api/health'
+      fullPath: '/api/health'
+      preLoaderRoute: typeof ApiHealthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/profile': {
+      id: '/api/profile'
+      path: '/api/profile'
+      fullPath: '/api/profile'
+      preLoaderRoute: typeof ApiProfileRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/auth/$path': {
+      id: '/auth/$path'
+      path: '/auth/$path'
+      fullPath: '/auth/$path'
+      preLoaderRoute: typeof AuthPathRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/auth/$': {
+      id: '/api/auth/$'
+      path: '/api/auth/$'
+      fullPath: '/api/auth/$'
+      preLoaderRoute: typeof ApiAuthSplatRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/api/poster/$id': {
@@ -82,12 +204,36 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ApiPosterIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/api/profile/avatar': {
+      id: '/api/profile/avatar'
+      path: '/avatar'
+      fullPath: '/api/profile/avatar'
+      preLoaderRoute: typeof ApiProfileAvatarRouteImport
+      parentRoute: typeof ApiProfileRoute
+    }
   }
 }
 
+interface ApiProfileRouteChildren {
+  ApiProfileAvatarRoute: typeof ApiProfileAvatarRoute
+}
+
+const ApiProfileRouteChildren: ApiProfileRouteChildren = {
+  ApiProfileAvatarRoute: ApiProfileAvatarRoute,
+}
+
+const ApiProfileRouteWithChildren = ApiProfileRoute._addFileChildren(
+  ApiProfileRouteChildren,
+)
+
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
+  ProfileRoute: ProfileRoute,
   ApiDisplayRoute: ApiDisplayRoute,
+  ApiHealthRoute: ApiHealthRoute,
+  ApiProfileRoute: ApiProfileRouteWithChildren,
+  AuthPathRoute: AuthPathRoute,
+  ApiAuthSplatRoute: ApiAuthSplatRoute,
   ApiPosterIdRoute: ApiPosterIdRoute,
 }
 export const routeTree = rootRouteImport

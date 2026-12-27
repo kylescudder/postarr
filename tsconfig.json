@@ -21,6 +21,8 @@
     "playwright.config.ts",
     "tests",
     "vite.config.ts",
+    "client",
+    "drizzle.config.ts",
     "e2e"
   ]
 }
