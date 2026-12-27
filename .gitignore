@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.tanstack/
+.output/
+.env*
+!.env.example
+state/
+playwright-report/
+test-results/
+.DS_Store

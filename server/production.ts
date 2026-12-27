@@ -1,0 +1,36 @@
+import path from 'node:path'
+const root = path.resolve('dist/client')
+const app = (await import(path.resolve('dist/server/server.js'))).default as {
+  fetch: (request: Request) => Promise<Response>
+}
+const server = Bun.serve({
+  hostname: '127.0.0.1',
+  port: Number(process.env.PORT || 3228),
+  maxRequestBodySize: 8192,
+  async fetch(request) {
+    const url = new URL(request.url)
+    if (!['localhost', '127.0.0.1'].includes(url.hostname))
+      return new Response('Local requests only', { status: 403 })
+    if (['GET', 'HEAD'].includes(request.method)) {
+      const name = path.resolve(root, '.' + url.pathname)
+      if (name.startsWith(root + path.sep) && !name.endsWith('/')) {
+        const f = Bun.file(name)
+        if (await f.exists())
+          return new Response(request.method === 'HEAD' ? null : f, {
+            headers: {
+              'Content-Type': f.type,
+              'X-Content-Type-Options': 'nosniff'
+            }
+          })
+      }
+    }
+    const res = await app.fetch(request)
+    res.headers.set('X-Frame-Options', 'DENY')
+    res.headers.set('Referrer-Policy', 'no-referrer')
+    res.headers.set('X-Content-Type-Options', 'nosniff')
+    if (!res.headers.has('cache-control'))
+      res.headers.set('cache-control', 'no-store')
+    return res
+  }
+})
+console.log('Marquee ready at ' + server.url)
