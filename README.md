@@ -24,46 +24,15 @@ See [CONTRIBUTING.md](CONTRIBUTING.md). Run `bun run typecheck`, `bun run lint`,
 
 ## Storage
 
-Emby owns the library and playback state. The one local connection lives in `~/.config/postarr/connection.json`, outside the checkout. It contains the token in plaintext with owner-only file permissions (0600). Do not share the file or include it in logs. Disconnecting deletes the file. Revoke the key in Emby to invalidate it.
+Emby owns the library and playback state. The one saved connection is `connection.json` in `POSTARR_DIR`, which on Forge is `$DOCKERDIR/appdata/postarr`. It contains the token in plaintext with owner-only file permissions (0600). Do not share the file or include it in logs. Disconnecting deletes the file. Revoke the key in Emby to invalidate it.
 
 ## Deployment
 
-### Remote access on Forge
+Postarr runs on Forge as part of the UDMS stack. The Compose service, host settings, database setup, update and rollback steps are in [docker-compose/udms/POSTARR.md](https://github.com/kylescudder/docker-compose/blob/master/udms/POSTARR.md).
 
-The Postarr Compose project joins the existing `udms_default` network without publishing a port. The `forge-udms` Cloudflare Tunnel sends `postarr.thescudders.org` to `http://postarr:3228`. The dedicated **Forge Postarr** Access application has a Kyle-only email policy and a 12-hour session. The container checks the signed Access assertion for this exact application before serving pages, assets or APIs. The health check verifies that a direct unsigned request receives HTTP 403.
+Every commit on `main` that passes the checks publishes `ghcr.io/kylescudder/postarr:main` and `sha-<commit>`. GitHub never reaches Forge, so deploying is a manual step there.
 
-Settings live in the ignored `.env.compose`, mode 0600. Do not commit it or print the rendered Compose file.
-
-```dotenv
-CF_ACCESS_AUD=<audience of the Forge Postarr Access application>
-POSTARR_DB_OWNER_PASSWORD=<random>
-POSTARR_DB_RUNTIME_PASSWORD=<random>
-POSTARR_MIGRATE_DATABASE_URL=postgresql://postarr_owner:<owner password>@sortarr-db:5432/postarr
-POSTARR_DATABASE_URL=postgresql://postarr_runtime:<runtime password>@sortarr-db:5432/postarr
-POSTARR_BETTER_AUTH_SECRET=<stable random secret, at least 32 characters>
-POSTARR_BREVO_API_KEY=<transactional Brevo API key>
-POSTARR_AUTH_ALLOWED_EMAILS=<comma-separated allowlist>
-```
-
-The `postarr` database sits on the existing `sortarr-db` Postgres service with its own roles. `postarr_owner` runs migrations. `postarr_runtime` can only read and write rows. Create them once.
-
-```sh
-set -a; . ./.env.compose; set +a
-docker exec -i -e POSTARR_DB_OWNER_PASSWORD -e POSTARR_DB_RUNTIME_PASSWORD \
-  sortarr-db psql -U postgres -d postgres < deploy/create-database.sql
-```
-
-Create `~/.config/postarr` with mode 0700 if missing, then deploy. The one-shot `migrate` service must finish before the app starts. Every commit on `main` that passes the checks publishes `ghcr.io/kylescudder/postarr:main` and `sha-<commit>`. Deploying is a manual step on Forge, from `~/Developer/Repos/postarr`.
-
-```sh
-docker compose --env-file .env.compose pull
-docker compose --env-file .env.compose up -d --wait postarr
-docker compose --env-file .env.compose ps
-```
-
-To roll back, set `POSTARR_IMAGE_TAG=sha-<full commit>` in `.env.compose` and repeat these commands.
-
-For the default Forge server the container sends Emby requests directly to `http://emby:8096` on the private network. Keep the cloudflared connector and Colima running.
+The `forge-udms` Cloudflare Tunnel sends `postarr.thescudders.org` to `http://postarr:3228`. The dedicated **Forge Postarr** Access application has a Kyle-only email policy and a 12-hour session. The container checks the signed Access assertion for this exact application before serving pages, assets or APIs, and answers anything else with HTTP 403. It sends Emby requests to `http://emby:8096` on the private network.
 
 ### Raspberry Pi
 
