@@ -3,9 +3,13 @@ import { accessGate } from './access'
 
 import { readEnv } from '../src/server/env'
 const env = readEnv()
+const displayKey = (process.env.POSTARR_DISPLAY_KEY ||= crypto.randomUUID())
 const gate =
   process.env.POSTARR_TUNNEL === '1'
-    ? accessGate(process.env.CF_ACCESS_AUD || '')
+    ? accessGate(process.env.CF_ACCESS_AUD || '', {
+        client: process.env.CF_ACCESS_DISPLAY_CLIENT || '',
+        key: displayKey
+      })
     : null
 const root = path.resolve('dist/client')
 const app = (await import(path.resolve('dist/server/server.js'))).default as {

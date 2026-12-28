@@ -5,6 +5,8 @@ import { getRequestHeaders } from '@tanstack/react-start/server'
 // sign-in while the client session store catches up.
 export const getViewer = createServerFn({ method: 'GET' }).handler(async () => {
   const { getMember } = await import('@/server/auth')
-  const member = await getMember(getRequestHeaders())
-  return member ? { name: member.name, email: member.email } : null
+  const { isDisplayDevice } = await import('../../server/display-device')
+  const headers = getRequestHeaders()
+  if (isDisplayDevice(headers)) return { viewOnly: true }
+  return (await getMember(headers)) ? { viewOnly: false } : null
 })

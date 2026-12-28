@@ -35,7 +35,7 @@ export default defineConfig({
   projects: [
     {
       name: 'portrait',
-      testMatch: /display\.spec\.ts$/,
+      testMatch: /(display|view-only)\.spec\.ts$/,
       use: {
         viewport: { width: 1080, height: 1920 },
         extraHTTPHeaders: { 'cf-connecting-ip': '192.0.2.104' }

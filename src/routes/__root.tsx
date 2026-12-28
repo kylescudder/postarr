@@ -8,8 +8,9 @@ export const Route = createRootRoute({
   // Guard every application page before SSR and client navigation, including
   // Profile and unknown URLs. Authentication and recovery must stay reachable.
   beforeLoad: async ({ location }) => {
-    if (location.pathname.startsWith('/auth/')) return
-    if (!(await getViewer())) {
+    if (location.pathname.startsWith('/auth/')) return { viewOnly: false }
+    const viewer = await getViewer()
+    if (!viewer) {
       throw redirect({
         statusCode: 302,
         href:
@@ -17,6 +18,9 @@ export const Route = createRootRoute({
           encodeURIComponent(location.pathname + location.searchStr)
       })
     }
+    if (viewer.viewOnly && location.pathname !== '/')
+      throw redirect({ statusCode: 302, href: '/' })
+    return { viewOnly: viewer.viewOnly }
   },
   head: () => ({
     meta: [
