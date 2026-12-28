@@ -1,0 +1,8 @@
+# Portrait, on whichever HDMI port is in use. If the picture is upside down,
+# change 90 to 270 on both lines and restart.
+profile {
+  output "HDMI-A-1" enable transform 90
+}
+profile {
+  output "HDMI-A-2" enable transform 90
+}

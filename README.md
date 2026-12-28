@@ -36,6 +36,8 @@ The `forge-udms` Cloudflare Tunnel sends `postarr.thescudders.org` to `http://po
 
 ### Raspberry Pi
 
+Setup and upkeep are in [pi/README.md](pi/README.md).
+
 An unattended display can't complete either sign-in, so it uses a Cloudflare Access service token instead. The **Forge Postarr** application admits that one token with a Service Auth policy, and `CF_ACCESS_DISPLAY_CLIENT` names its client ID.
 
 The token is view only. The container lets it load the display page, `GET /api/display` and artwork, and answers anything else with 403, including settings, sign-in and profiles. The page shows no controls or account, and the response leaves out the Emby address and the other devices. Clear `CF_ACCESS_DISPLAY_CLIENT` or delete the token in Cloudflare to cut the display off.

@@ -1,0 +1,2 @@
+/usr/bin/kanshi -c /etc/postarr-display/kanshi &
+/usr/local/lib/postarr-display/browser.sh &
