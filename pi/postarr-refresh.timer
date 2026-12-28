@@ -1,0 +1,8 @@
+[Unit]
+Description=Restart the Postarr display's browser every night
+
+[Timer]
+OnCalendar=*-*-* 04:30
+
+[Install]
+WantedBy=timers.target

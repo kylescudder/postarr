@@ -1,0 +1,8 @@
+[Unit]
+Description=Restart the Postarr display's browser
+
+[Service]
+Type=oneshot
+# 1 means the browser was not running.
+SuccessExitStatus=1
+ExecStart=/usr/bin/pkill -f /chromium/chromium

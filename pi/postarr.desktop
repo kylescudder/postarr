@@ -1,0 +1,4 @@
+[Desktop Entry]
+Type=Application
+Name=Postarr display
+Exec=/usr/local/lib/postarr-display/session.sh

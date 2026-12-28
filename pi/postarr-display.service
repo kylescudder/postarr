@@ -1,0 +1,18 @@
+[Unit]
+Description=Postarr display connection
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -I /usr/local/lib/postarr-display/proxy.py
+# The token file is readable by root only. This service gets its own copy.
+LoadCredential=cloudflare.json:/etc/postarr-display/cloudflare.json
+DynamicUser=yes
+ProtectHome=yes
+PrivateDevices=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
