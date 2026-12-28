@@ -317,12 +317,16 @@ try {
   cleanup.push(() => mock.stop(true))
   const port = await freePort()
   const origin = 'http://localhost:' + port
+  const displayKey = randomBytes(32).toString('hex')
   const filters = process.argv.slice(2)
   mkdirSync('state/e2e', { recursive: true })
   const env = {
     ...process.env,
     POSTARR_DIR: dir,
     POSTARR_TUNNEL: '0',
+    // Normally random for each start. Preset so e2e/view-only.spec.ts can act
+    // as the display device.
+    POSTARR_DISPLAY_KEY: displayKey,
     EMBY_URL: mock.url.origin,
     E2E_PORT: String(port),
     E2E_BASE_URL: origin,
@@ -371,6 +375,7 @@ try {
   const secrets = [
     ...[user, outsider, ...emailMembers].map(({ password }) => password),
     env.BETTER_AUTH_SECRET,
+    env.POSTARR_DISPLAY_KEY,
     brevo.apiKey,
     ...brevo.sent.flatMap(({ text }) =>
       (text.match(/https?:\/\/\S+/g) ?? []).flatMap(

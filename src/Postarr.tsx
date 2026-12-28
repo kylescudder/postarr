@@ -246,7 +246,8 @@ function Screening({ media }: { media: NonNullable<Display['media']> }) {
   )
 }
 
-export function Postarr() {
+// viewOnly is an unattended display: the same screen without any controls.
+export function Postarr({ viewOnly = false }: { viewOnly?: boolean }) {
   const hydrated = useIsHydrated()
   const { data, isError } = useQuery({
     queryKey: ['display'],
@@ -286,40 +287,42 @@ export function Postarr() {
       document.removeEventListener('fullscreenchange', change)
     }
   }, [])
-  const setup = !data?.configured || editing
+  const setup = !viewOnly && (!data?.configured || editing)
   const offline = isError || data?.error
   return (
-    <main className={!setup && !awake && !offline ? 'quiet' : ''}>
+    <main className={viewOnly || (!setup && !awake && !offline) ? 'quiet' : ''}>
       <header>
         <div className='logo'>
           <img width='34' height='34' src='/mark.svg' alt='' />
           Postarr
         </div>
-        <nav>
-          {data?.configured && (
-            <button
-              title={editing ? 'Close settings' : 'Settings'}
-              onClick={() => edit(!editing)}
-            >
-              {editing ? <X /> : <Settings />}
-            </button>
-          )}
-          {hydrated && document.fullscreenEnabled && (
-            <button
-              title={full ? 'Exit full screen' : 'Full screen'}
-              onClick={() =>
-                void (full
-                  ? document.exitFullscreen()
-                  : document.documentElement.requestFullscreen())
-              }
-            >
-              {full ? <Minimize /> : <Maximize />}
-            </button>
-          )}
-          <Suspense fallback={null}>
-            <Account />
-          </Suspense>
-        </nav>
+        {!viewOnly && (
+          <nav>
+            {data?.configured && (
+              <button
+                title={editing ? 'Close settings' : 'Settings'}
+                onClick={() => edit(!editing)}
+              >
+                {editing ? <X /> : <Settings />}
+              </button>
+            )}
+            {hydrated && document.fullscreenEnabled && (
+              <button
+                title={full ? 'Exit full screen' : 'Full screen'}
+                onClick={() =>
+                  void (full
+                    ? document.exitFullscreen()
+                    : document.documentElement.requestFullscreen())
+                }
+              >
+                {full ? <Minimize /> : <Maximize />}
+              </button>
+            )}
+            <Suspense fallback={null}>
+              <Account />
+            </Suspense>
+          </nav>
+        )}
       </header>
       {!data ? (
         <p role='status'>
@@ -339,19 +342,29 @@ export function Postarr() {
       ) : (
         <section className='idle'>
           <Poster />
-          <h1>{offline ? 'Connection interrupted' : 'Waiting for playback'}</h1>
+          <h1>
+            {offline
+              ? 'Connection interrupted'
+              : data.configured
+                ? 'Waiting for playback'
+                : 'Emby is not connected'}
+          </h1>
           <p>
             {offline
               ? data.error || 'Postarr is offline. Retrying…'
-              : 'Start a film or episode on ' +
-                (data.devices.find((d) => d.id === data.device)?.name ||
-                  (data.device ? 'your selected device' : 'Emby')) +
-                '.'}
+              : !data.configured
+                ? 'Sign in to Postarr on a phone or computer to connect it.'
+                : 'Start a film or episode on ' +
+                  (data.devices.find((d) => d.id === data.device)?.name ||
+                    (data.device ? 'your selected device' : 'Emby')) +
+                  '.'}
           </p>
-          <button onClick={() => edit(true)}>
-            <Settings />
-            Display settings
-          </button>
+          {!viewOnly && (
+            <button onClick={() => edit(true)}>
+              <Settings />
+              Display settings
+            </button>
+          )}
         </section>
       )}
     </main>

@@ -4,6 +4,7 @@ import { readEnv } from './env'
 import { createPostarrAuth } from './auth-factory'
 import { sendLinkEmail, sendLoginEmail } from './auth-email'
 import { isVerifiedMember } from './auth-policy'
+import { isDisplayDevice } from '../../server/display-device'
 
 let instance: ReturnType<typeof createPostarrAuth> | undefined
 
@@ -37,6 +38,15 @@ export async function getMember(headers: Headers) {
   return isVerifiedMember(session?.user, readEnv().AUTH_ALLOWED_EMAILS)
     ? session!.user
     : null
+}
+
+// The display and its artwork are also open to the display device, view only.
+export async function displayResponse(
+  request: Request,
+  handle: (viewOnly: boolean) => Promise<Response>
+) {
+  if (isDisplayDevice(request.headers)) return handle(true)
+  return protectedResponse(request, () => handle(false))
 }
 
 export async function protectedResponse(

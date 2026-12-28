@@ -3,9 +3,9 @@
 import { readFile } from 'node:fs/promises'
 
 // Every test runs in the desktop, mobile and iphone projects, except the
-// passkey test, which runs in Chromium only. The display journey also runs
+// passkey test, which runs in Chromium only. The display journeys also run
 // at the monitor's 1080 x 1920 portrait size.
-const MINIMUM_TESTS = 48
+const MINIMUM_TESTS = 56
 const { stats } = JSON.parse(
   await readFile('state/e2e/results.json', 'utf8')
 ) as {

@@ -36,7 +36,9 @@ The `forge-udms` Cloudflare Tunnel sends `postarr.thescudders.org` to `http://po
 
 ### Raspberry Pi
 
-The Pi has not been set up. It needs to pass both sign-ins, and the Cloudflare session lasts 12 hours, so an unattended display needs its own Access rule first.
+An unattended display can't complete either sign-in, so it uses a Cloudflare Access service token instead. The **Forge Postarr** application admits that one token with a Service Auth policy, and `CF_ACCESS_DISPLAY_CLIENT` names its client ID.
+
+The token is view only. The container lets it load the display page, `GET /api/display` and artwork, and answers anything else with 403, including settings, sign-in and profiles. The page shows no controls or account, and the response leaves out the Emby address and the other devices. Clear `CF_ACCESS_DISPLAY_CLIENT` or delete the token in Cloudflare to cut the display off.
 
 ## Connect Emby
 
@@ -48,17 +50,18 @@ Postarr requests sessions and primary artwork through the server. It never puts 
 
 ## Runtime configuration
 
-| Variable                 | Default                 | Purpose                                                                                             |
-| ------------------------ | ----------------------- | --------------------------------------------------------------------------------------------------- |
-| `EMBY_URL`               | `http://127.0.0.1:8096` | Trusted Emby base URL in addition to the public address. Use HTTPS for remote servers.              |
-| `POSTARR_DIR`            | `~/.config/postarr`     | Private settings directory outside the web root                                                     |
-| `APP_ORIGIN`             | none                    | Public origin. Requests for any other origin are refused. Must equal `BETTER_AUTH_URL`.             |
-| `DATABASE_URL`           | none                    | Postgres URL for the runtime role                                                                   |
-| `BETTER_AUTH_SECRET`     | none                    | Stable random secret of at least 32 characters                                                      |
-| `BREVO_API_KEY`          | none                    | Sends sign-in emails                                                                                |
-| `AUTH_EMAIL_FROM`        | none                    | Sender on a domain authenticated in Brevo                                                           |
-| `AUTH_EMAIL_DAILY_LIMIT` | `40`                    | Most sign-in emails sent in a day                                                                   |
-| `AUTH_ALLOWED_EMAILS`    | none                    | Addresses that may sign in, separated by commas                                                     |
-| `PORT`                   | `3228`                  | Loopback port for the production server                                                             |
-| `POSTARR_TUNNEL`         | off                     | Set to `1` by the Docker image to require Access on every request and listen on the Compose network |
-| `CF_ACCESS_AUD`          | none                    | Required in tunnel mode. Identifies the Postarr Access application.                                 |
+| Variable                   | Default                 | Purpose                                                                                             |
+| -------------------------- | ----------------------- | --------------------------------------------------------------------------------------------------- |
+| `EMBY_URL`                 | `http://127.0.0.1:8096` | Trusted Emby base URL in addition to the public address. Use HTTPS for remote servers.              |
+| `POSTARR_DIR`              | `~/.config/postarr`     | Private settings directory outside the web root                                                     |
+| `APP_ORIGIN`               | none                    | Public origin. Requests for any other origin are refused. Must equal `BETTER_AUTH_URL`.             |
+| `DATABASE_URL`             | none                    | Postgres URL for the runtime role                                                                   |
+| `BETTER_AUTH_SECRET`       | none                    | Stable random secret of at least 32 characters                                                      |
+| `BREVO_API_KEY`            | none                    | Sends sign-in emails                                                                                |
+| `AUTH_EMAIL_FROM`          | none                    | Sender on a domain authenticated in Brevo                                                           |
+| `AUTH_EMAIL_DAILY_LIMIT`   | `40`                    | Most sign-in emails sent in a day                                                                   |
+| `AUTH_ALLOWED_EMAILS`      | none                    | Addresses that may sign in, separated by commas                                                     |
+| `PORT`                     | `3228`                  | Loopback port for the production server                                                             |
+| `POSTARR_TUNNEL`           | off                     | Set to `1` by the Docker image to require Access on every request and listen on the Compose network |
+| `CF_ACCESS_AUD`            | none                    | Required in tunnel mode. Identifies the Postarr Access application.                                 |
+| `CF_ACCESS_DISPLAY_CLIENT` | none                    | Client ID of the one Access service token that may view the display. Not a secret.                  |

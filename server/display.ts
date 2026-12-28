@@ -72,10 +72,13 @@ export type Display = {
 export async function display(
   request: Request,
   dir = folder(),
-  urls = servers()
+  urls = servers(),
+  viewOnly = false
 ) {
   if (!local(request)) return json({ error: 'Use the Postarr app.' }, 403)
   const edit = request.method === 'POST'
+  if (edit && viewOnly)
+    return json({ error: 'This display is view only.' }, 403)
   if (
     edit &&
     (!request.headers.get('origin') ||
@@ -128,6 +131,13 @@ export async function display(
         if (edit) throw error
         result.error = message(error)
       }
+    }
+    // A display device needs the name of the screen it follows, not the server
+    // address or the other devices.
+    if (viewOnly) {
+      result.url = ''
+      result.urls = []
+      result.devices = result.devices.filter((d) => d.id === result.device)
     }
     return json(result)
   } catch (error) {
