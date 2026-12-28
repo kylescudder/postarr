@@ -10,7 +10,7 @@
     "lint": "eslint .",
     "prepare": "husky",
     "dev": "bunx --bun vite dev --host 127.0.0.1",
-    "build": "bunx --bun vite build",
+    "build": "bunx --bun vite build && bun server/check-build.ts",
     "start": "bun server/production.ts",
     "typecheck": "tsc --noEmit",
     "test": "bun test tests && bun test ./client/*.test.ts && bun test ./server/*.test.ts",

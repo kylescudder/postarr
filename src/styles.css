@@ -1,6 +1,8 @@
 @import '@fontsource-variable/dm-sans';
 @import '@fontsource/big-shoulders-display/latin-900';
-@import 'tailwindcss';
+/* Only the source. Otherwise, where there is no .gitignore (the Docker build),
+   Tailwind also reads dist and names the stylesheet differently each time. */
+@import 'tailwindcss' source('../src');
 @import 'tw-animate-css';
 @custom-variant dark (&:is(.dark *));
 
