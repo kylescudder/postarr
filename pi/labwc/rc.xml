@@ -1,0 +1,8 @@
+<labwc_config>
+  <windowRules>
+    <!-- The kiosk is the only window in this session. -->
+    <windowRule identifier="*">
+      <action name="HideCursor" />
+    </windowRule>
+  </windowRules>
+</labwc_config>
