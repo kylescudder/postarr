@@ -11,7 +11,7 @@ install -d -m 755 /usr/local/lib/postarr-display /etc/postarr-display/labwc
 install -m 755 proxy.py session.sh browser.sh /usr/local/lib/postarr-display/
 # Rotation can be changed without a password. It only affects the screen.
 install -m 644 -o "${SUDO_USER:-root}" kanshi /etc/postarr-display/kanshi
-install -m 644 labwc/autostart /etc/postarr-display/labwc/autostart
+install -m 644 labwc/autostart labwc/rc.xml /etc/postarr-display/labwc/
 if [ $# -gt 0 ]; then
   install -m 600 "$1" /etc/postarr-display/cloudflare.json
 fi
